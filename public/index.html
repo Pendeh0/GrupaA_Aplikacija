@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Restoran Bella Vista — Rezervacije</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">🍽️ Bella Vista</div>
+      <nav class="tabs">
+        <button class="tab active" data-tab="rezervacija">Rezervacija</button>
+        <button class="tab" data-tab="meni">Meni</button>
+        <button class="tab" data-tab="o-nama">O nama</button>
+        <button class="tab" data-tab="kontakt">Kontakt</button>
+      </nav>
+      <div class="auth-area">
+        <button id="loginBtn" class="btn btn-outline">Prijava</button>
+        <div id="userInfo" class="user-info hidden">
+          <span id="userName"></span>
+          <button id="logoutBtn" class="btn btn-small">Odjava</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200" alt="Restoran">
+    <div class="hero-overlay">
+      <h1>Dobrodošli u Bella Vista</h1>
+      <p>Rezervirajte svoj stol online — brzo i jednostavno</p>
+    </div>
+  </section>
+
+  <!-- TAB SADRŽAJ -->
+  <main class="container">
+    <div id="tab-rezervacija" class="tab-content active">
+      <h2>Rezervacija stola</h2>
+      <p id="rezervacijaUpute">Odaberite datum, vrijeme i stol.</p>
+
+      <div id="rezervacijaForma" class="hidden">
+        <div class="form-row">
+          <label>Datum:</label>
+          <input type="date" id="datum" />
+        </div>
+        <div class="form-row">
+          <label>Vrijeme:</label>
+          <div class="vremenska-crta">
+            <input type="range" id="vrijemeSlider" min="12" max="22" step="0.5" value="19" />
+            <div class="vrijeme-prikaz">
+              <span id="vrijemeLabel">19:00</span>
+            </div>
+            <div class="vrijeme-oznake">
+              <span>12:00</span><span>15:00</span><span>18:00</span><span>21:00</span>
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Broj osoba:</label>
+          <input type="number" id="brojOsoba" min="1" max="6" value="2" />
+        </div>
+        <div class="form-row">
+          <label>Napomena:</label>
+          <input type="text" id="napomena" placeholder="npr. rođendan, alergije..." />
+        </div>
+
+        <h3>Odaberite stol</h3>
+        <div id="tlocrt" class="tlocrt"></div>
+
+        <button id="rezervirajBtn" class="btn btn-primary" disabled>Rezerviraj</button>
+      </div>
+
+      <div id="rezervacijaPoruka" class="poruka hidden"></div>
+    </div>
+
+    <div id="tab-meni" class="tab-content">
+      <h2>Meni</h2>
+      <p>Naša ponuda će uskoro biti dostupna.</p>
+    </div>
+
+    <div id="tab-o-nama" class="tab-content">
+      <h2>O nama</h2>
+      <p>Bella Vista je obiteljski restoran s pogledom na more. Osnovan 1998. godine.</p>
+    </div>
+
+    <div id="tab-kontakt" class="tab-content">
+      <h2>Kontakt</h2>
+      <p>📍 Obala 12, Split<br>📞 +385 21 123 456<br>✉️ info@bellavista.hr</p>
+    </div>
+  </main>
+
+  <!-- MODAL ZA PRIJAVU / REGISTRACIJU -->
+  <div id="authModal" class="modal hidden">
+    <div class="modal-content">
+      <span class="close" id="closeModal">&times;</span>
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth="prijava">Prijava</button>
+        <button class="auth-tab" data-auth="registracija">Registracija</button>
+      </div>
+
+      <!-- PRIJAVA -->
+      <div id="auth-prijava" class="auth-panel active">
+        <h2>Prijava</h2>
+        <div class="form-row">
+          <label>Tip računa:</label>
+          <select id="loginTip">
+            <option value="gost">Gost</option>
+            <option value="zaposlenik">Zaposlenik</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Email:</label>
+          <input type="email" id="loginEmail" placeholder="email@primjer.com" />
+        </div>
+        <div class="form-row">
+          <label>Lozinka:</label>
+          <input type="password" id="loginLozinka" />
+        </div>
+        <button id="prijavaBtn" class="btn btn-primary">Prijavi se</button>
+        <p id="loginGreska" class="greska hidden"></p>
+        <p class="hint">Demo zaposlenik: konobar@restoran.hr / zaposlenik123</p>
+      </div>
+
+      <!-- REGISTRACIJA -->
+      <div id="auth-registracija" class="auth-panel">
+        <h2>Registracija</h2>
+        <div class="form-row">
+          <label>Ime:</label>
+          <input type="text" id="regIme" />
+        </div>
+        <div class="form-row">
+          <label>Email:</label>
+          <input type="email" id="regEmail" />
+        </div>
+        <div class="form-row">
+          <label>Lozinka (min. 6 znakova):</label>
+          <input type="password" id="regLozinka" />
+        </div>
+        <button id="registracijaBtn" class="btn btn-primary">Registriraj se</button>
+        <p id="regGreska" class="greska hidden"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/rezervacija.js"></script>
+</body>
+</html>
