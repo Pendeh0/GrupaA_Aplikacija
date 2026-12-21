@@ -10,6 +10,10 @@ const PORT = 3000;
 const JWT_SECRET = 'tajni_kljuc_za_ucenickiprojekt_2024';
 const DB_PATH = path.join(__dirname, 'data', 'db.json');
 
+// Jedinstveni ID ove instance servera — generira se pri svakom pokretanju.
+// Svi tokeni izdani prije restarta postaju nevažeći → svi se odjavljuju.
+const SERVER_INSTANCE_ID = uuidv4();
+
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -21,7 +25,6 @@ function initDB() {
   if (!fs.existsSync(DB_PATH)) {
     const initial = {
       korisnici: [
-        // Zaposlenici (lozinka: "zaposlenik123")
         {
           id: uuidv4(),
           ime: 'Marko Konobar',
@@ -70,7 +73,12 @@ function authMiddleware(req, res, next) {
   const token = authHeader && authHeader.split(' ')[1];
   if (!token) return res.status(401).json({ greska: 'Niste prijavljeni' });
   try {
-    req.korisnik = jwt.verify(token, JWT_SECRET);
+    const payload = jwt.verify(token, JWT_SECRET);
+    // Provjeri je li token izdan od strane TRENUTNE instance servera
+    if (payload.instanceId !== SERVER_INSTANCE_ID) {
+      return res.status(401).json({ greska: 'Sesija je istekla (server je ponovno pokrenut)' });
+    }
+    req.korisnik = payload;
     next();
   } catch {
     return res.status(401).json({ greska: 'Neispravan token' });
@@ -104,11 +112,15 @@ app.post('/api/registracija', (req, res) => {
     ime,
     email: email.toLowerCase(),
     lozinka: bcrypt.hashSync(lozinka, 10),
-    uloga: 'gost' // registrirani gost
+    uloga: 'gost'
   };
   db.korisnici.push(novi);
   writeDB(db);
-  const token = jwt.sign({ id: novi.id, ime: novi.ime, uloga: novi.uloga }, JWT_SECRET, { expiresIn: '24h' });
+  const token = jwt.sign(
+    { id: novi.id, ime: novi.ime, uloga: novi.uloga, instanceId: SERVER_INSTANCE_ID },
+    JWT_SECRET,
+    { expiresIn: '24h' }
+  );
   res.json({ token, korisnik: { id: novi.id, ime: novi.ime, email: novi.email, uloga: novi.uloga } });
 });
 
@@ -121,11 +133,14 @@ app.post('/api/prijava', (req, res) => {
   if (!bcrypt.compareSync(lozinka, korisnik.lozinka)) {
     return res.status(401).json({ greska: 'Pogrešan email ili lozinka' });
   }
-  // Ako je odabran "zaposlenik", provjeri ulogu
   if (tip === 'zaposlenik' && !['konobar', 'upravitelj'].includes(korisnik.uloga)) {
     return res.status(403).json({ greska: 'Ovaj račun nije zaposlenički' });
   }
-  const token = jwt.sign({ id: korisnik.id, ime: korisnik.ime, uloga: korisnik.uloga }, JWT_SECRET, { expiresIn: '24h' });
+  const token = jwt.sign(
+    { id: korisnik.id, ime: korisnik.ime, uloga: korisnik.uloga, instanceId: SERVER_INSTANCE_ID },
+    JWT_SECRET,
+    { expiresIn: '24h' }
+  );
   res.json({ token, korisnik: { id: korisnik.id, ime: korisnik.ime, email: korisnik.email, uloga: korisnik.uloga } });
 });
 
@@ -144,7 +159,6 @@ app.get('/api/stolovi', (req, res) => {
 });
 
 // ---------- SLOBODNI TERMINI ----------
-// Vraća zauzetost stolova za odabrani datum
 app.get('/api/zauzetost', (req, res) => {
   const { datum } = req.query;
   if (!datum) return res.status(400).json({ greska: 'Datum je obavezan' });
@@ -161,15 +175,14 @@ app.post('/api/rezervacije', authMiddleware, (req, res) => {
   const { stolId, datum, vrijeme, brojOsoba, napomena } = req.body;
   const db = readDB();
 
-  // Provjera stola
   const stol = db.stolovi.find(s => s.id === stolId);
   if (!stol) return res.status(404).json({ greska: 'Stol ne postoji' });
   if (brojOsoba > stol.mjesta) {
     return res.status(400).json({ greska: `Stol ima samo ${stol.mjesta} mjesta` });
   }
 
-  // Provjera preklapanja (2 sata trajanje + 15 min priprema)
-  const trajanjeMin = 120 + 15;
+  // 90 min boravak + 15 min priprema = 105 min blok
+  const trajanjeMin = 90 + 15;
   const [h, m] = vrijeme.split(':').map(Number);
   const pocetak = h * 60 + m;
   const kraj = pocetak + trajanjeMin;
@@ -224,7 +237,6 @@ app.delete('/api/rezervacije/:id', authMiddleware, (req, res) => {
   const db = readDB();
   const r = db.rezervacije.find(x => x.id === req.params.id);
   if (!r) return res.status(404).json({ greska: 'Rezervacija nije pronađena' });
-  // Gost može otkazati samo svoju, zaposlenik bilo koju
   if (req.korisnik.uloga === 'gost' && r.korisnikId !== req.korisnik.id) {
     return res.status(403).json({ greska: 'Možete otkazati samo svoju rezervaciju' });
   }
@@ -249,4 +261,5 @@ app.patch('/api/rezervacije/:id/status', authMiddleware, requireRole('konobar', 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`✅ Server radi na http://localhost:${PORT}`);
   console.log(`📡 Lokalna mreža: http://<tvoja-IP-adresa>:${PORT}`);
+  console.log(`🔑 Instance ID: ${SERVER_INSTANCE_ID}`);
 });

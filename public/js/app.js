@@ -26,8 +26,28 @@ async function apiFetch(url, options = {}) {
   if (token) headers['Authorization'] = `Bearer ${token}`;
   const res = await fetch(API + url, { ...options, headers });
   const data = await res.json().catch(() => ({}));
+
+  // Ako server kaže 401 (a nije pokušaj prijave/registracije) → sesija je nevažeća
+  if (res.status === 401 && !url.startsWith('/prijava') && !url.startsWith('/registracija')) {
+    obrisiSesiju();
+    if (typeof osvjeziPrikazKorisnika === 'function') osvjeziPrikazKorisnika();
+  }
+
   if (!res.ok) throw new Error(data.greska || 'Greška na serveru');
   return data;
+}
+
+// Provjeri sesiju sa serverom — ako token više nije valjan (npr. restart servera), obriši je
+async function provjeriSesiju() {
+  if (!getToken()) return null;
+  try {
+    const k = await apiFetch('/ja');
+    localStorage.setItem('korisnik', JSON.stringify(k));
+    return k;
+  } catch (e) {
+    obrisiSesiju();
+    return null;
+  }
 }
 
 // Tabovi na glavnoj stranici

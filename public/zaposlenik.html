@@ -3,33 +3,95 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nadzorna ploča — Zaposlenik</title>
+  <title>Nadzorna ploča — Makedonska kuća</title>
   <link rel="stylesheet" href="/css/style.css">
   <style>
     .zaposlenik-container { max-width: 1200px; margin: 2rem auto; padding: 0 1.5rem; }
-    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-    th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid #eee; }
-    th { background: #1f2a24; color: #fff; font-size: 0.9rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+      border: 1px solid var(--border);
+    }
+    th, td {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border);
+    }
     tr:last-child td { border-bottom: none; }
-    .status { padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.8rem; font-weight: 600; }
-    .status.potvrdena { background: #e8f5ee; color: #1f6b47; }
-    .status.otkazana { background: #fdecea; color: #b71c1c; }
-    .status.zavrsena { background: #e3f2fd; color: #1565c0; }
-    .status.nedolazak { background: #fff3e0; color: #e65100; }
-    .status.na_cekanju { background: #fffde7; color: #f9a825; }
-    .akcije { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-    .akcije button { padding: 0.3rem 0.6rem; font-size: 0.8rem; border: none; border-radius: 4px; cursor: pointer; }
-    .btn-dolazak { background: #3a7d5d; color: #fff; }
-    .btn-otkazi { background: #c62828; color: #fff; }
-    .btn-nedolazak { background: #e65100; color: #fff; }
-    .filteri { display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
-    .filteri input, .filteri select { width: auto; }
+    tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+    .status {
+      padding: 0.2rem 0.6rem;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+    .status.potvrdena { background: #13291e; color: #5cb380; }
+    .status.otkazana { background: #2a1313; color: #e57373; }
+    .status.zavrsena { background: #13233a; color: #64b5f6; }
+    .status.nedolazak { background: #3a2f10; color: #d4a017; }
+    .status.na_cekanju { background: #3a2f10; color: #d4a017; }
+
+    .akcije { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .akcije button {
+      padding: 0.32rem 0.65rem;
+      font-size: 0.8rem;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: opacity 0.15s;
+    }
+    .akcije button:hover { opacity: 0.85; }
+    .btn-dolazak { background: var(--primary); color: #0d110e; }
+    .btn-otkazi { background: var(--danger); color: #fff; }
+    .btn-nedolazak { background: var(--warning); color: #0d110e; }
+
+    .filteri {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+    .filteri label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .filteri input, .filteri select {
+      width: auto;
+      min-width: 170px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.7rem;
+      border-radius: 6px;
+    }
   </style>
 </head>
 <body>
   <header class="header">
     <div class="header-inner">
-      <div class="logo">🍽️ Bella Vista — Zaposlenici</div>
+      <div class="logo">🍽️ Makedonska kuća — Zaposlenici</div>
       <div class="auth-area">
         <div class="user-info">
           <span id="userName"></span>
@@ -42,8 +104,10 @@
   <div class="zaposlenik-container">
     <h2>Nadzorna ploča</h2>
     <div class="filteri">
-      <label>Datum: <input type="date" id="filterDatum"></label>
-      <label>Status:
+      <label>Datum
+        <input type="date" id="filterDatum">
+      </label>
+      <label>Status
         <select id="filterStatus">
           <option value="">Svi</option>
           <option value="potvrdena">Potvrđena</option>
@@ -57,7 +121,14 @@
     <table>
       <thead>
         <tr>
-          <th>Datum</th><th>Vrijeme</th><th>Stol</th><th>Gost</th><th>Osoba</th><th>Napomena</th><th>Status</th><th>Akcije</th>
+          <th>Datum</th>
+          <th>Vrijeme</th>
+          <th>Stol</th>
+          <th>Gost</th>
+          <th>Osoba</th>
+          <th>Napomena</th>
+          <th>Status</th>
+          <th>Akcije</th>
         </tr>
       </thead>
       <tbody id="rezervacijeBody"></tbody>
@@ -66,78 +137,90 @@
 
   <script src="/js/app.js"></script>
   <script>
-    // Provjera uloge
-    const k = getKorisnik();
-    if (!k || !['konobar', 'upravitelj'].includes(k.uloga)) {
-      window.location.href = '/';
-    }
-    document.getElementById('userName').textContent = `${k.ime} (${k.uloga})`;
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-      obrisiSesiju();
-      window.location.href = '/';
-    });
-
-    const danas = new Date().toISOString().split('T')[0];
-    document.getElementById('filterDatum').value = danas;
-
-    async function ucitajRezervacije() {
-      try {
-        const sve = await apiFetch('/sve-rezervacije');
-        const datum = document.getElementById('filterDatum').value;
-        const status = document.getElementById('filterStatus').value;
-        let filtrirane = sve.filter(r => r.datum === datum);
-        if (status) filtrirane = filtrirane.filter(r => r.status === status);
-        filtrirane.sort((a, b) => a.vrijeme.localeCompare(b.vrijeme));
-        nacrtajTablicu(filtrirane);
-      } catch (e) {
-        alert('Greška: ' + e.message);
-      }
-    }
-
-    function nacrtajTablicu(rezervacije) {
-      const body = document.getElementById('rezervacijeBody');
-      body.innerHTML = '';
-      if (rezervacije.length === 0) {
-        body.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#888;">Nema rezervacija.</td></tr>';
+    (async () => {
+      // Provjeri sesiju sa serverom — ako je server restartan, token je nevažeći
+      const k = await provjeriSesiju();
+      if (!k || !['konobar', 'upravitelj'].includes(k.uloga)) {
+        window.location.href = '/';
         return;
       }
-      rezervacije.forEach(r => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${r.datum}</td>
-          <td>${r.vrijeme}</td>
-          <td>${r.stolOznaka}</td>
-          <td>${r.korisnikIme}</td>
-          <td>${r.brojOsoba}</td>
-          <td>${r.napomena || '—'}</td>
-          <td><span class="status ${r.status}">${r.status}</span></td>
-          <td class="akcije">
-            ${r.status === 'potvrdena' ? `
-              <button class="btn-dolazak" onclick="promijeniStatus('${r.id}','zavrsena')">Dolazak</button>
-              <button class="btn-nedolazak" onclick="promijeniStatus('${r.id}','nedolazak')">Nedolazak</button>
-              <button class="btn-otkazi" onclick="promijeniStatus('${r.id}','otkazana')">Otkaži</button>
-            ` : ''}
-          </td>
-        `;
-        body.appendChild(tr);
+
+      document.getElementById('userName').textContent = `${k.ime} (${k.uloga})`;
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        obrisiSesiju();
+        window.location.href = '/';
       });
-    }
 
-    window.promijeniStatus = async (id, status) => {
-      try {
-        await apiFetch(`/rezervacije/${id}/status`, {
-          method: 'PATCH',
-          body: JSON.stringify({ status })
-        });
-        await ucitajRezervacije();
-      } catch (e) {
-        alert('Greška: ' + e.message);
+      const danas = new Date().toISOString().split('T')[0];
+      document.getElementById('filterDatum').value = danas;
+
+      async function ucitajRezervacije() {
+        try {
+          const sve = await apiFetch('/sve-rezervacije');
+          const datum = document.getElementById('filterDatum').value;
+          const status = document.getElementById('filterStatus').value;
+          let filtrirane = sve.filter(r => r.datum === datum);
+          if (status) filtrirane = filtrirane.filter(r => r.status === status);
+          filtrirane.sort((a, b) => a.vrijeme.localeCompare(b.vrijeme));
+          nacrtajTablicu(filtrirane);
+        } catch (e) {
+          if (!getToken()) {
+            window.location.href = '/';
+            return;
+          }
+          alert('Greška: ' + e.message);
+        }
       }
-    };
 
-    document.getElementById('filterDatum').addEventListener('change', ucitajRezervacije);
-    document.getElementById('filterStatus').addEventListener('change', ucitajRezervacije);
-    ucitajRezervacije();
+      function nacrtajTablicu(rezervacije) {
+        const body = document.getElementById('rezervacijeBody');
+        body.innerHTML = '';
+        if (rezervacije.length === 0) {
+          body.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:1.5rem;">Nema rezervacija za odabrani datum.</td></tr>';
+          return;
+        }
+        rezervacije.forEach(r => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${r.datum}</td>
+            <td>${r.vrijeme}</td>
+            <td>${r.stolOznaka}</td>
+            <td>${r.korisnikIme}</td>
+            <td>${r.brojOsoba}</td>
+            <td>${r.napomena || '—'}</td>
+            <td><span class="status ${r.status}">${r.status}</span></td>
+            <td class="akcije">
+              ${r.status === 'potvrdena' ? `
+                <button class="btn-dolazak" onclick="promijeniStatus('${r.id}','zavrsena')">Dolazak</button>
+                <button class="btn-nedolazak" onclick="promijeniStatus('${r.id}','nedolazak')">Nedolazak</button>
+                <button class="btn-otkazi" onclick="promijeniStatus('${r.id}','otkazana')">Otkaži</button>
+              ` : ''}
+            </td>
+          `;
+          body.appendChild(tr);
+        });
+      }
+
+      window.promijeniStatus = async (id, status) => {
+        try {
+          await apiFetch(`/rezervacije/${id}/status`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status })
+          });
+          await ucitajRezervacije();
+        } catch (e) {
+          if (!getToken()) {
+            window.location.href = '/';
+            return;
+          }
+          alert('Greška: ' + e.message);
+        }
+      };
+
+      document.getElementById('filterDatum').addEventListener('change', ucitajRezervacije);
+      document.getElementById('filterStatus').addEventListener('change', ucitajRezervacije);
+      ucitajRezervacije();
+    })();
   </script>
 </body>
 </html>

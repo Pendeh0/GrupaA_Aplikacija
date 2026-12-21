@@ -36,7 +36,6 @@ document.getElementById('prijavaBtn').addEventListener('click', async () => {
     postaviSesiju(data.token, data.korisnik);
     modal.classList.add('hidden');
     osvjeziPrikazKorisnika();
-    // Ako je zaposlenik, preusmjeri na nadzornu ploču
     if (['konobar', 'upravitelj'].includes(data.korisnik.uloga)) {
       window.location.href = '/zaposlenik.html';
     }
@@ -78,19 +77,27 @@ logoutBtn.addEventListener('click', () => {
 // ---------- PRIKAZ KORISNIKA ----------
 function osvjeziPrikazKorisnika() {
   const k = getKorisnik();
+  const tabMoje = document.getElementById('tabMojeRezervacije');
   if (k) {
     loginBtn.classList.add('hidden');
     userInfo.classList.remove('hidden');
     userName.textContent = `${k.ime} (${k.uloga})`;
-    // Prikaži formu za rezervaciju ako je prijavljen
-    const forma = document.getElementById('rezervacijaForma');
-    if (forma) forma.classList.remove('hidden');
+    if (tabMoje) {
+      if (k.uloga === 'gost') {
+        tabMoje.style.display = '';
+      } else {
+        tabMoje.style.display = 'none';
+      }
+    }
   } else {
     loginBtn.classList.remove('hidden');
     userInfo.classList.add('hidden');
-    const forma = document.getElementById('rezervacijaForma');
-    if (forma) forma.classList.add('hidden');
+    if (tabMoje) tabMoje.style.display = 'none';
   }
 }
 
-osvjeziPrikazKorisnika();
+// ---------- INICIJALIZACIJA (async provjera sesije) ----------
+(async () => {
+  await provjeriSesiju();   // ako je server restartan, ovo briše stari token
+  osvjeziPrikazKorisnika();
+})();

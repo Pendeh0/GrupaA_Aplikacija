@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Restoran Bella Vista — Rezervacije</title>
+  <title>Makedonska kuća — Rezervacije</title>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
   <!-- HEADER -->
   <header class="header">
     <div class="header-inner">
-      <div class="logo">🍽️ Bella Vista</div>
+      <div class="logo">🍽️ Makedonska kuća</div>
       <nav class="tabs">
         <button class="tab active" data-tab="rezervacija">Rezervacija</button>
+        <button class="tab" data-tab="moje-rezervacije" id="tabMojeRezervacije" style="display:none;">Moje rezervacije</button>
         <button class="tab" data-tab="meni">Meni</button>
         <button class="tab" data-tab="o-nama">O nama</button>
         <button class="tab" data-tab="kontakt">Kontakt</button>
@@ -29,10 +30,10 @@
 
   <!-- HERO -->
   <section class="hero">
-    <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200" alt="Restoran">
+    <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1600" alt="Makedonska kuća">
     <div class="hero-overlay">
-      <h1>Dobrodošli u Bella Vista</h1>
-      <p>Rezervirajte svoj stol online — brzo i jednostavno</p>
+      <h1>Makedonska kuća</h1>
+      <p>Autentični okusi Makedonije u srcu Dalmacije</p>
     </div>
   </section>
 
@@ -40,9 +41,9 @@
   <main class="container">
     <div id="tab-rezervacija" class="tab-content active">
       <h2>Rezervacija stola</h2>
-      <p id="rezervacijaUpute">Odaberite datum, vrijeme i stol.</p>
+      <p id="rezervacijaUpute">Odaberite datum, vrijeme i stol — rezervacija traje 90 minuta.</p>
 
-      <div id="rezervacijaForma" class="hidden">
+      <div id="rezervacijaForma">
         <div class="form-row">
           <label>Datum:</label>
           <input type="date" id="datum" />
@@ -69,6 +70,12 @@
         </div>
 
         <h3>Odaberite stol</h3>
+        <div class="legenda">
+          <span><i class="dot preporucen"></i> Preporučeno</span>
+          <span><i class="dot veci"></i> Veći stol</span>
+          <span><i class="dot zauzet"></i> Zauzeto</span>
+          <span><i class="dot premali"></i> Premalo mjesta</span>
+        </div>
         <div id="tlocrt" class="tlocrt"></div>
 
         <button id="rezervirajBtn" class="btn btn-primary" disabled>Rezerviraj</button>
@@ -77,19 +84,50 @@
       <div id="rezervacijaPoruka" class="poruka hidden"></div>
     </div>
 
+    <div id="tab-moje-rezervacije" class="tab-content">
+      <h2>Moje rezervacije</h2>
+      <div id="mojeRezervacijeLista"></div>
+    </div>
+
     <div id="tab-meni" class="tab-content">
-      <h2>Meni</h2>
-      <p>Naša ponuda će uskoro biti dostupna.</p>
+      <h2>Naš meni</h2>
+      <div class="meni-lista">
+        <div class="meni-stavka"><strong>Ćevapi u lepinji</strong><span>8 €</span><p>Sočni ćevapi s lukom i ajvarom.</p></div>
+        <div class="meni-stavka"><strong>Pljeskavica s kajmakom</strong><span>10 €</span><p>Domaća pljeskavica, kajmak, lepinja.</p></div>
+        <div class="meni-stavka"><strong>Burek s mesom</strong><span>6 €</span><p>Tradicionalni burek, pečen u peći.</p></div>
+        <div class="meni-stavka"><strong>Ajvar i domaći kruh</strong><span>5 €</span><p>Domaći ajvar od pečene paprike.</p></div>
+        <div class="meni-stavka"><strong>Pečenje pod sačem</strong><span>18 €</span><p>Janjetina pečena pod sačem, za dvije osobe.</p></div>
+        <div class="meni-stavka"><strong>Makedonska salata</strong><span>7 €</span><p>Paradajz, krastavac, luk, feta sir, masline.</p></div>
+        <div class="meni-stavka"><strong>Baklava</strong><span>5 €</span><p>Slatki desert s orasima i medom.</p></div>
+        <div class="meni-stavka"><strong>Domaća rakija</strong><span>4 €</span><p>Loza, šljiva ili kajsija.</p></div>
+      </div>
     </div>
 
     <div id="tab-o-nama" class="tab-content">
-      <h2>O nama</h2>
-      <p>Bella Vista je obiteljski restoran s pogledom na more. Osnovan 1998. godine.</p>
+      <h2>O Makedonskoj kući</h2>
+      <p class="o-nama-tekst">Makedonska kuća je obiteljski restoran koji već više od dva desetljeća čuva duh Makedonije u srcu Dalmacije. Naša kuhinja temelji se na autentičnim receptima s juga Balkana — od sočnih ćevapa i pljeskavica do domaćeg ajvara, bureka, pečenja i tradicionalne rakije. Svaki obrok pripremamo s pažnjom, koristeći svježe namirnice s lokalnih tržnica i začine donesene iz Makedonije.</p>
+
+      <div class="info-box">
+        <div class="info-stavka">📍 <strong>Adresa:</strong> Marmontova 12, Split</div>
+        <div class="info-stavka">🕐 <strong>Radno vrijeme:</strong> Pon–Ned 11:00–23:00</div>
+        <div class="info-stavka">📞 <strong>Telefon:</strong> +385 21 123 456</div>
+        <div class="info-stavka">✉️ <strong>Email:</strong> info@makedonskakuca.hr</div>
+        <div class="info-stavka">🍽️ <strong>Kuhinja:</strong> Makedonska, balkanska</div>
+        <div class="info-stavka">💶 <strong>Cjenovni rang:</strong> €€</div>
+      </div>
+
+      <h3>Galerija</h3>
+      <div class="galerija">
+        <img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=600" alt="Ćevapi">
+        <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600" alt="Makedonska kuhinja">
+        <img src="https://images.unsplash.com/photo-1552566626-52f8b828add9?w=600" alt="Interijer">
+      </div>
     </div>
 
     <div id="tab-kontakt" class="tab-content">
       <h2>Kontakt</h2>
-      <p>📍 Obala 12, Split<br>📞 +385 21 123 456<br>✉️ info@bellavista.hr</p>
+      <p>📍 Marmontova 12, Split<br>📞 +385 21 123 456<br>✉️ info@makedonskakuca.hr</p>
+      <p>Za rezervacije za veće grupe (više od 8 osoba) kontaktirajte nas telefonom.</p>
     </div>
   </main>
 
@@ -102,7 +140,6 @@
         <button class="auth-tab" data-auth="registracija">Registracija</button>
       </div>
 
-      <!-- PRIJAVA -->
       <div id="auth-prijava" class="auth-panel active">
         <h2>Prijava</h2>
         <div class="form-row">
@@ -125,7 +162,6 @@
         <p class="hint">Demo zaposlenik: konobar@restoran.hr / zaposlenik123</p>
       </div>
 
-      <!-- REGISTRACIJA -->
       <div id="auth-registracija" class="auth-panel">
         <h2>Registracija</h2>
         <div class="form-row">
