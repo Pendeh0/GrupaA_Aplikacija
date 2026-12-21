@@ -6,7 +6,12 @@
   <title>Nadzorna ploča — Makedonska kuća</title>
   <link rel="stylesheet" href="/css/style.css">
   <style>
-    .zaposlenik-container { max-width: 1200px; margin: 2rem auto; padding: 0 1.5rem; }
+    .zaposlenik-container {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
@@ -19,6 +24,7 @@
     th, td {
       padding: 0.75rem 1rem;
       text-align: left;
+      vertical-align: middle;
       border-bottom: 1px solid var(--border);
       color: var(--text);
       font-size: 0.95rem;
@@ -47,15 +53,23 @@
     .status.nedolazak { background: #3a2f10; color: #d4a017; }
     .status.na_cekanju { background: #3a2f10; color: #d4a017; }
 
-    .akcije { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    /* Flex ide na div unutar td, ne na sam td */
+    .akcije {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
     .akcije button {
-      padding: 0.32rem 0.65rem;
+      padding: 0.4rem 0.7rem;
       font-size: 0.8rem;
       border: none;
       border-radius: 5px;
       cursor: pointer;
       font-weight: 600;
       transition: opacity 0.15s;
+      min-height: 34px;
+      -webkit-tap-highlight-color: transparent;
     }
     .akcije button:hover { opacity: 0.85; }
     .btn-dolazak { background: var(--primary); color: #0d110e; }
@@ -85,6 +99,78 @@
       border: 1px solid var(--border);
       padding: 0.5rem 0.7rem;
       border-radius: 6px;
+      font-size: 1rem;
+      min-height: 44px;
+    }
+
+    /* ===== MOBILE: tablica → kartice ===== */
+    @media (max-width: 768px) {
+      .zaposlenik-container { padding: 0 1rem; margin: 1.5rem auto; }
+      .filteri { gap: 0.75rem; }
+      .filteri label { flex: 1; min-width: 140px; }
+      .filteri input, .filteri select { width: 100%; min-width: 0; }
+
+      table {
+        background: transparent;
+        box-shadow: none;
+        border: none;
+        border-radius: 0;
+      }
+      thead { display: none; }
+      tbody, tr, td { display: block; }
+      tr {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        margin-bottom: 0.75rem;
+        padding: 0.5rem 0.75rem;
+      }
+      td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.45rem 0.25rem;
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+        font-size: 0.92rem;
+        gap: 0.75rem;
+      }
+      td:last-child { border-bottom: none; }
+      td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        flex-shrink: 0;
+      }
+      td[data-label="Akcije"] {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.5rem;
+        padding-top: 0.75rem;
+      }
+      td[data-label="Akcije"]::before {
+        text-align: left;
+      }
+      .akcije {
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        justify-content: flex-start;
+      }
+      .akcije button {
+        flex: 1;
+        min-width: 90px;
+        padding: 0.55rem 0.6rem;
+        font-size: 0.85rem;
+      }
+    }
+
+    @media (max-width: 380px) {
+      td { font-size: 0.85rem; }
+      .akcije button { min-width: 70px; font-size: 0.78rem; }
     }
   </style>
 </head>
@@ -138,7 +224,6 @@
   <script src="/js/app.js"></script>
   <script>
     (async () => {
-      // Provjeri sesiju sa serverom — ako je server restartan, token je nevažeći
       const k = await provjeriSesiju();
       if (!k || !['konobar', 'upravitelj'].includes(k.uloga)) {
         window.location.href = '/';
@@ -181,21 +266,22 @@
         }
         rezervacije.forEach(r => {
           const tr = document.createElement('tr');
+          const akcijeHtml = r.status === 'potvrdena'
+            ? `
+              <button class="btn-dolazak" onclick="promijeniStatus('${r.id}','zavrsena')">Dolazak</button>
+              <button class="btn-nedolazak" onclick="promijeniStatus('${r.id}','nedolazak')">Nedolazak</button>
+              <button class="btn-otkazi" onclick="promijeniStatus('${r.id}','otkazana')">Otkaži</button>
+            `
+            : '';
           tr.innerHTML = `
-            <td>${r.datum}</td>
-            <td>${r.vrijeme}</td>
-            <td>${r.stolOznaka}</td>
-            <td>${r.korisnikIme}</td>
-            <td>${r.brojOsoba}</td>
-            <td>${r.napomena || '—'}</td>
-            <td><span class="status ${r.status}">${r.status}</span></td>
-            <td class="akcije">
-              ${r.status === 'potvrdena' ? `
-                <button class="btn-dolazak" onclick="promijeniStatus('${r.id}','zavrsena')">Dolazak</button>
-                <button class="btn-nedolazak" onclick="promijeniStatus('${r.id}','nedolazak')">Nedolazak</button>
-                <button class="btn-otkazi" onclick="promijeniStatus('${r.id}','otkazana')">Otkaži</button>
-              ` : ''}
-            </td>
+            <td data-label="Datum">${r.datum}</td>
+            <td data-label="Vrijeme">${r.vrijeme}</td>
+            <td data-label="Stol">${r.stolOznaka}</td>
+            <td data-label="Gost">${r.korisnikIme}</td>
+            <td data-label="Osoba">${r.brojOsoba}</td>
+            <td data-label="Napomena">${r.napomena || '—'}</td>
+            <td data-label="Status"><span class="status ${r.status}">${r.status}</span></td>
+            <td data-label="Akcije"><div class="akcije">${akcijeHtml}</div></td>
           `;
           body.appendChild(tr);
         });

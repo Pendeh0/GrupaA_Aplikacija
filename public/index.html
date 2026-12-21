@@ -40,48 +40,88 @@
   <!-- TAB SADRŽAJ -->
   <main class="container">
     <div id="tab-rezervacija" class="tab-content active">
-      <h2>Rezervacija stola</h2>
-      <p id="rezervacijaUpute">Odaberite datum, vrijeme i stol — rezervacija traje 90 minuta.</p>
-
       <div id="rezervacijaForma">
-        <div class="form-row">
-          <label>Datum:</label>
-          <input type="date" id="datum" />
-        </div>
-        <div class="form-row">
-          <label>Vrijeme:</label>
-          <div class="vremenska-crta">
-            <input type="range" id="vrijemeSlider" min="12" max="22" step="0.5" value="19" />
-            <div class="vrijeme-prikaz">
-              <span id="vrijemeLabel">19:00</span>
+        <div class="rezervacija-workspace">
+
+          <!-- LIJEVI STUPAC: naslov + panel iste visine kao tlocrt -->
+          <div class="rezervacija-left">
+            <div class="left-header">
+              <h2 class="sekcija-naslov">Rezervacija stola</h2>
             </div>
-            <div class="vrijeme-oznake">
-              <span>12:00</span><span>15:00</span><span>18:00</span><span>21:00</span>
-            </div>
+
+            <aside class="rezervacija-panel">
+              <div class="panel-tabs">
+                <button type="button" class="panel-tab active" data-panel="osobe">1. 👥 Osobe</button>
+                <button type="button" class="panel-tab" data-panel="vrijeme" id="panelTabVrijeme">2. 🕐 Vrijeme</button>
+              </div>
+
+              <!-- KORAK 1: OSOBE I NAPOMENA -->
+              <div id="panel-osobe" class="panel-content active">
+                <div class="form-row">
+                  <label>Broj osoba:</label>
+                  <div class="stepper stepper-big">
+                    <input type="number" id="brojOsoba" min="1" max="6" value="2" />
+                    <div class="stepper-arrows">
+                      <button type="button" id="osobaUp" aria-label="Povećaj broj osoba">▲</button>
+                      <button type="button" id="osobaDown" aria-label="Smanji broj osoba">▼</button>
+                    </div>
+                  </div>
+                  <p class="mini-info">Za više od 6 osoba kontaktirajte restoran telefonom.</p>
+                </div>
+
+                <div class="form-row">
+                  <label>Napomena / alergije:</label>
+                  <textarea id="napomena" rows="4" placeholder="npr. rođendan, alergije..."></textarea>
+                </div>
+              </div>
+
+              <!-- KORAK 2: VRIJEME -->
+              <div id="panel-vrijeme" class="panel-content">
+                <div class="form-row">
+                  <label>Datum:</label>
+                  <input type="date" id="datum" />
+                </div>
+                <div class="form-row">
+                  <label>Vrijeme dolaska:</label>
+                  <div class="vremenska-crta">
+                    <input type="range" id="vrijemeSlider" min="12" max="22" step="0.5" value="19" />
+                    <div class="vrijeme-prikaz">
+                      <span id="vrijemeLabel">19:00</span>
+                    </div>
+                    <div class="vrijeme-oznake">
+                      <span>12:00</span><span>15:00</span><span>18:00</span><span>21:00</span>
+                    </div>
+                  </div>
+                </div>
+                <p class="mini-info">Rezervacija traje 90 minuta (+15 min priprema stola). Kliknite željeni stol na tlocr tu desno.</p>
+              </div>
+
+              <!-- PODNOŽJE PANELA -->
+              <div class="panel-footer">
+                <div id="odabraniStolInfo" class="odabrani-stol-info">Stol birate u 2. koraku</div>
+                <div id="rezervacijaPoruka" class="poruka hidden"></div>
+                <button id="daljeBtn" class="btn btn-primary">Dalje: Odaberi vrijeme →</button>
+                <button id="rezervirajBtn" class="btn btn-primary hidden" disabled>Rezerviraj</button>
+              </div>
+            </aside>
           </div>
-        </div>
-        <div class="form-row">
-          <label>Broj osoba:</label>
-          <input type="number" id="brojOsoba" min="1" max="6" value="2" />
-        </div>
-        <div class="form-row">
-          <label>Napomena:</label>
-          <input type="text" id="napomena" placeholder="npr. rođendan, alergije..." />
-        </div>
 
-        <h3>Odaberite stol</h3>
-        <div class="legenda">
-          <span><i class="dot preporucen"></i> Preporučeno</span>
-          <span><i class="dot veci"></i> Veći stol</span>
-          <span><i class="dot zauzet"></i> Zauzeto</span>
-          <span><i class="dot premali"></i> Premalo mjesta</span>
-        </div>
-        <div id="tlocrt" class="tlocrt"></div>
+          <!-- DESNI STUPAC: naslov + legenda + tlocrt -->
+          <div class="tlocrt-area">
+            <div class="tlocrt-header">
+              <h3 class="sekcija-naslov">Odaberite stol</h3>
+              <div class="legenda">
+                <span><i class="dot preporucen"></i> Preporučeno</span>
+                <span><i class="dot veci"></i> Veći stol</span>
+                <span><i class="dot zauzet"></i> Zauzeto</span>
+                <span><i class="dot premali"></i> Premalo mjesta</span>
+              </div>
+            </div>
+            <div id="tlocrt" class="tlocrt"></div>
+          </div>
 
-        <button id="rezervirajBtn" class="btn btn-primary" disabled>Rezerviraj</button>
+        </div>
       </div>
-
-      <div id="rezervacijaPoruka" class="poruka hidden"></div>
     </div>
 
     <div id="tab-moje-rezervacije" class="tab-content">

@@ -10,20 +10,38 @@ const PORT = 3000;
 const JWT_SECRET = 'tajni_kljuc_za_ucenickiprojekt_2024';
 const DB_PATH = path.join(__dirname, 'data', 'db.json');
 
-// Jedinstveni ID ove instance servera — generira se pri svakom pokretanju.
-// Svi tokeni izdani prije restarta postaju nevažeći → svi se odjavljuju.
 const SERVER_INSTANCE_ID = uuidv4();
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Definicija stolova prema tlocrtu (x, y, w, h u % unutar 16:10 platna)
+const STOLOVI_DEF = [
+  // --- UNUTRA ---
+  { id: 's1',  oznaka: 'Stol 1',  mjesta: 3, zona: 'unutra', x: 42, y: 39, w: 9,  h: 16, orientacija: 'vertical' },
+  { id: 's2',  oznaka: 'Stol 2',  mjesta: 3, zona: 'unutra', x: 58, y: 39, w: 9,  h: 16, orientacija: 'vertical' },
+  { id: 's3',  oznaka: 'Stol 3',  mjesta: 2, zona: 'unutra', x: 46, y: 76, w: 12, h: 10, orientacija: 'horizontal' },
+  { id: 's4',  oznaka: 'Stol 4',  mjesta: 6, zona: 'unutra', x: 85, y: 74, w: 10, h: 22, orientacija: 'vertical' },
+  { id: 's5',  oznaka: 'Stol 5',  mjesta: 6, zona: 'unutra', x: 85, y: 40, w: 10, h: 16, orientacija: 'vertical' },
+  // --- TERASA (gornji vanjski dio + lijevo) ---
+  { id: 's10', oznaka: 'Terasa 5', mjesta: 4, zona: 'terasa', x: 28, y: 11.5, w: 15, h: 9, orientacija: 'horizontal' },
+  { id: 's11', oznaka: 'Terasa 6', mjesta: 4, zona: 'terasa', x: 52, y: 11.5, w: 15, h: 9, orientacija: 'horizontal' },
+  { id: 's6',  oznaka: 'Terasa 1', mjesta: 4, zona: 'terasa', x: 17, y: 29, w: 16, h: 11, orientacija: 'horizontal' },
+  { id: 's7',  oznaka: 'Terasa 2', mjesta: 4, zona: 'terasa', x: 17, y: 50, w: 16, h: 11, orientacija: 'horizontal' },
+  { id: 's8',  oznaka: 'Terasa 3', mjesta: 4, zona: 'terasa', x: 17, y: 71, w: 16, h: 11, orientacija: 'horizontal' },
+  { id: 's9',  oznaka: 'Terasa 4', mjesta: 2, zona: 'terasa', x: 17, y: 88.5, w: 12, h: 9, orientacija: 'horizontal' }
+];
 
 // ---------- INICIJALIZACIJA BAZE ----------
 function initDB() {
   if (!fs.existsSync(path.join(__dirname, 'data'))) {
     fs.mkdirSync(path.join(__dirname, 'data'));
   }
+
+  let db;
   if (!fs.existsSync(DB_PATH)) {
-    const initial = {
+    db = {
+      schemaVersion: 4,
       korisnici: [
         {
           id: uuidv4(),
@@ -40,20 +58,23 @@ function initDB() {
           uloga: 'upravitelj'
         }
       ],
-      stolovi: [
-        { id: 's1', oznaka: 'Stol 1', mjesta: 2, zona: 'unutra', x: 10, y: 10 },
-        { id: 's2', oznaka: 'Stol 2', mjesta: 2, zona: 'unutra', x: 25, y: 10 },
-        { id: 's3', oznaka: 'Stol 3', mjesta: 4, zona: 'unutra', x: 40, y: 10 },
-        { id: 's4', oznaka: 'Stol 4', mjesta: 4, zona: 'unutra', x: 55, y: 10 },
-        { id: 's5', oznaka: 'Stol 5', mjesta: 6, zona: 'unutra', x: 70, y: 10 },
-        { id: 's6', oznaka: 'Stol 6', mjesta: 2, zona: 'terasa', x: 10, y: 40 },
-        { id: 's7', oznaka: 'Stol 7', mjesta: 4, zona: 'terasa', x: 30, y: 40 },
-        { id: 's8', oznaka: 'Stol 8', mjesta: 4, zona: 'terasa', x: 50, y: 40 },
-        { id: 's9', oznaka: 'Stol 9', mjesta: 6, zona: 'terasa', x: 70, y: 40 }
-      ],
+      stolovi: STOLOVI_DEF,
       rezervacije: []
     };
-    fs.writeFileSync(DB_PATH, JSON.stringify(initial, null, 2));
+    fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2));
+  } else {
+    db = JSON.parse(fs.readFileSync(DB_PATH, 'utf-8'));
+    if (db.schemaVersion !== 4) {
+      db.stolovi = STOLOVI_DEF;
+      db.schemaVersion = 4;
+      if (Array.isArray(db.rezervacije)) {
+        db.rezervacije.forEach(r => {
+          const stol = STOLOVI_DEF.find(s => s.id === r.stolId);
+          if (stol) r.stolOznaka = stol.oznaka;
+        });
+      }
+      fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2));
+    }
   }
 }
 
@@ -74,7 +95,6 @@ function authMiddleware(req, res, next) {
   if (!token) return res.status(401).json({ greska: 'Niste prijavljeni' });
   try {
     const payload = jwt.verify(token, JWT_SECRET);
-    // Provjeri je li token izdan od strane TRENUTNE instance servera
     if (payload.instanceId !== SERVER_INSTANCE_ID) {
       return res.status(401).json({ greska: 'Sesija je istekla (server je ponovno pokrenut)' });
     }
@@ -181,7 +201,6 @@ app.post('/api/rezervacije', authMiddleware, (req, res) => {
     return res.status(400).json({ greska: `Stol ima samo ${stol.mjesta} mjesta` });
   }
 
-  // 90 min boravak + 15 min priprema = 105 min blok
   const trajanjeMin = 90 + 15;
   const [h, m] = vrijeme.split(':').map(Number);
   const pocetak = h * 60 + m;
@@ -261,5 +280,4 @@ app.patch('/api/rezervacije/:id/status', authMiddleware, requireRole('konobar', 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`✅ Server radi na http://localhost:${PORT}`);
   console.log(`📡 Lokalna mreža: http://<tvoja-IP-adresa>:${PORT}`);
-  console.log(`🔑 Instance ID: ${SERVER_INSTANCE_ID}`);
 });
