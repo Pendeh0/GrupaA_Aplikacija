@@ -13,12 +13,6 @@ async function ucitajStolove() {
   }
 }
 
-function formatVrijeme(v) {
-  const h = Math.floor(v);
-  const m = Math.round((v - h) * 60);
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-}
-
 async function osvjeziZauzetost() {
   const datum = document.getElementById('datum').value;
   const vrijeme = formatVrijeme(parseFloat(document.getElementById('vrijemeSlider').value));
@@ -174,7 +168,6 @@ function stvoriStolViz(stol, brojOsoba) {
 
   if (!zauzet && !premali) {
     viz.addEventListener('click', () => {
-      // Ako još nije otvoren korak 2 (vrijeme), automatski prebaci tamo
       if (!jeKorakVrijeme()) {
         prebaciNaKorak('vrijeme');
       }
@@ -273,12 +266,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('datum').min = danas;
   document.getElementById('datum').value = danas;
 
-  // Tabovi u bočnom panelu
   document.querySelectorAll('.panel-tab').forEach(tab => {
     tab.addEventListener('click', () => {
       const korak = tab.dataset.panel;
       if (korak === 'vrijeme' && !jeKorakVrijeme()) {
-        // Prijelaz na korak 2
         prebaciNaKorak('vrijeme');
       } else if (korak === 'osobe') {
         prebaciNaKorak('osobe');
@@ -286,12 +277,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   });
 
-  // Dalje -> Vrijeme
   document.getElementById('daljeBtn').addEventListener('click', () => {
     prebaciNaKorak('vrijeme');
   });
 
-  // Stepper gore/dolje za broj osoba
   const brojOsobaInput = document.getElementById('brojOsoba');
   document.getElementById('osobaUp').addEventListener('click', () => {
     const v = parseInt(brojOsobaInput.value) || 1;
@@ -362,14 +351,14 @@ document.getElementById('rezervirajBtn').addEventListener('click', async () => {
       method: 'POST',
       body: JSON.stringify({ stolId: odabraniStol, datum, vrijeme, brojOsoba, napomena })
     });
-    poruka.textContent = `✅ Rezervirano: ${rez.stolOznaka}, ${rez.datum} u ${rez.vrijeme}.`;
+    poruka.textContent = `Rezervirano: ${rez.stolOznaka}, ${rez.datum} u ${rez.vrijeme}.`;
     poruka.className = 'poruka uspjeh';
     poruka.classList.remove('hidden');
     odabraniStol = null;
     azurirajOdabraniStolInfo();
     await osvjeziZauzetost();
   } catch (e) {
-    poruka.textContent = `❌ ${e.message}`;
+    poruka.textContent = e.message;
     poruka.className = 'poruka greska';
     poruka.classList.remove('hidden');
   }
@@ -385,7 +374,7 @@ async function ucitajMojeRezervacije() {
   try {
     const rezervacije = await apiFetch('/moje-rezervacije');
     if (rezervacije.length === 0) {
-      lista.innerHTML = '<p style="color:#8a958a;">Nemate rezervacija.</p>';
+      lista.innerHTML = '<p style="color:#9099a1;">Nemate rezervacija.</p>';
       return;
     }
     rezervacije.sort((a, b) => (a.datum + a.vrijeme).localeCompare(b.datum + b.vrijeme));
@@ -394,7 +383,7 @@ async function ucitajMojeRezervacije() {
         <div>
           <strong>${r.stolOznaka}</strong> — ${r.datum} u ${r.vrijeme} (${r.brojOsoba} osoba)
           <span class="status ${r.status}">${r.status}</span>
-          ${r.napomena ? `<br><small style="color:#8a958a;">Napomena: ${r.napomena}</small>` : ''}
+          ${r.napomena ? `<br><small style="color:#9099a1;">Napomena: ${r.napomena}</small>` : ''}
         </div>
         <div>
           ${r.status === 'potvrdena' ? `<button class="btn btn-small btn-otkazi" onclick="otkaziRezervaciju('${r.id}')">Otkaži</button>` : ''}

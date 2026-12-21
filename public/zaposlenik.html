@@ -12,6 +12,14 @@
       padding: 0 1.5rem;
     }
 
+    .btn-rucno {
+      background: var(--primary);
+      color: #0f1112;
+      border: 1px solid var(--primary);
+      font-weight: 700;
+    }
+    .btn-rucno:hover { background: var(--primary-hover); }
+
     table {
       width: 100%;
       border-collapse: collapse;
@@ -47,13 +55,13 @@
       font-weight: 600;
       display: inline-block;
     }
-    .status.potvrdena { background: #13291e; color: #5cb380; }
-    .status.otkazana { background: #2a1313; color: #e57373; }
-    .status.zavrsena { background: #13233a; color: #64b5f6; }
-    .status.nedolazak { background: #3a2f10; color: #d4a017; }
-    .status.na_cekanju { background: #3a2f10; color: #d4a017; }
+    .status.potvrdena { background: #262b2f; color: #eef1f3; }
+    .status.dosao { background: #1e2a26; color: #a8d5b5; }
+    .status.otkazana { background: #2d1919; color: #e08a84; }
+    .status.zavrsena { background: #232a32; color: #a9c1d8; }
+    .status.nedolazak { background: #2a3036; color: #cfd6dc; }
+    .status.na_cekanju { background: #2a3036; color: #cfd6dc; }
 
-    /* Flex ide na div unutar td, ne na sam td */
     .akcije {
       display: flex;
       gap: 0.4rem;
@@ -72,9 +80,10 @@
       -webkit-tap-highlight-color: transparent;
     }
     .akcije button:hover { opacity: 0.85; }
-    .btn-dolazak { background: var(--primary); color: #0d110e; }
+    .btn-dolazak { background: var(--primary); color: #0f1112; }
+    .btn-otisao { background: #8ab4d8; color: #0f1112; }
     .btn-otkazi { background: var(--danger); color: #fff; }
-    .btn-nedolazak { background: var(--warning); color: #0d110e; }
+    .btn-nedolazak { background: var(--warning); color: #0f1112; }
 
     .filteri {
       display: flex;
@@ -103,7 +112,11 @@
       min-height: 44px;
     }
 
-    /* ===== MOBILE: tablica → kartice ===== */
+    .modal-content.rucno-modal {
+      max-width: 460px;
+    }
+    .rucno-modal .form-row { margin-bottom: 0.8rem; }
+
     @media (max-width: 768px) {
       .zaposlenik-container { padding: 0 1rem; margin: 1.5rem auto; }
       .filteri { gap: 0.75rem; }
@@ -150,22 +163,9 @@
         gap: 0.5rem;
         padding-top: 0.75rem;
       }
-      td[data-label="Akcije"]::before {
-        text-align: left;
-      }
-      .akcije {
-        width: 100%;
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: 0.4rem;
-        justify-content: flex-start;
-      }
-      .akcije button {
-        flex: 1;
-        min-width: 90px;
-        padding: 0.55rem 0.6rem;
-        font-size: 0.85rem;
-      }
+      td[data-label="Akcije"]::before { text-align: left; }
+      .akcije { width: 100%; flex-direction: row; flex-wrap: wrap; gap: 0.4rem; justify-content: flex-start; }
+      .akcije button { flex: 1; min-width: 90px; padding: 0.55rem 0.6rem; font-size: 0.85rem; }
     }
 
     @media (max-width: 380px) {
@@ -177,8 +177,9 @@
 <body>
   <header class="header">
     <div class="header-inner">
-      <div class="logo">🍽️ Makedonska kuća — Zaposlenici</div>
+      <div class="logo">Makedonska kuća — Zaposlenici</div>
       <div class="auth-area">
+        <button id="rucniOtvoriBtn" class="btn btn-small btn-rucno">+ Ručna rezervacija</button>
         <div class="user-info">
           <span id="userName"></span>
           <button id="logoutBtn" class="btn btn-small">Odjava</button>
@@ -198,7 +199,8 @@
           <option value="">Svi</option>
           <option value="potvrdena">Potvrđena</option>
           <option value="na_cekanju">Na čekanju</option>
-          <option value="zavrsena">Završena</option>
+          <option value="dosao">Došao</option>
+          <option value="zavrsena">Otišao (završena)</option>
           <option value="otkazana">Otkazana</option>
           <option value="nedolazak">Nedolazak</option>
         </select>
@@ -221,8 +223,76 @@
     </table>
   </div>
 
+  <!-- MODAL: RUČNA REZERVACIJA -->
+  <div id="rucniModal" class="modal hidden">
+    <div class="modal-content rucno-modal">
+      <span class="close" id="rucniClose">&times;</span>
+      <h2 style="margin-bottom:1rem; font-size:1.3rem;">Ručna rezervacija</h2>
+
+      <div class="form-row">
+        <label>Ime gosta *</label>
+        <input type="text" id="rucniIme" placeholder="npr. Ivan Horvat" />
+      </div>
+      <div class="form-row">
+        <label>Telefon</label>
+        <input type="tel" id="rucniTelefon" placeholder="+385 91 234 5678" />
+      </div>
+      <div class="form-row">
+        <label>Izvor</label>
+        <select id="rucniIzvor">
+          <option value="telefon">Telefonski poziv</option>
+          <option value="bez_najave">Gost bez najave</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Datum</label>
+        <input type="date" id="rucniDatum" />
+      </div>
+      <div class="form-row">
+        <label>Vrijeme dolaska</label>
+        <div class="vremenska-crta">
+          <input type="range" id="rucniVrijemeSlider" min="12" max="22" step="0.5" value="19" />
+          <div class="vrijeme-prikaz"><span id="rucniVrijemeLabel">19:00</span></div>
+          <div class="vrijeme-oznake">
+            <span>12:00</span><span>15:00</span><span>18:00</span><span>21:00</span>
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Broj osoba</label>
+        <input type="number" id="rucniOsobe" min="1" max="10" value="2" />
+      </div>
+      <div class="form-row">
+        <label>Stol</label>
+        <select id="rucniStol"></select>
+      </div>
+      <div class="form-row">
+        <label>Napomena</label>
+        <textarea id="rucniNapomena" rows="2" placeholder="npr. alergije, rođendan..."></textarea>
+      </div>
+
+      <p id="rucniGreska" class="greska hidden"></p>
+      <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
+        <button id="rucniSpremi" class="btn btn-primary" style="flex:1;">Spremi rezervaciju</button>
+      </div>
+    </div>
+  </div>
+
   <script src="/js/app.js"></script>
   <script>
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+    }
+
+    const STATUS_LABEL = {
+      potvrdena: 'Potvrđena',
+      na_cekanju: 'Na čekanju',
+      dosao: 'Došao',
+      zavrsena: 'Otišao',
+      otkazana: 'Otkazana',
+      nedolazak: 'Nedolazak'
+    };
+
     (async () => {
       const k = await provjeriSesiju();
       if (!k || !['konobar', 'upravitelj'].includes(k.uloga)) {
@@ -266,21 +336,38 @@
         }
         rezervacije.forEach(r => {
           const tr = document.createElement('tr');
-          const akcijeHtml = r.status === 'potvrdena'
-            ? `
-              <button class="btn-dolazak" onclick="promijeniStatus('${r.id}','zavrsena')">Dolazak</button>
+
+          const izvorLabel = r.izvor === 'telefon' ? ' (telefon)' : r.izvor === 'bez_najave' ? ' (bez najave)' : '';
+          const izvorSpan = izvorLabel
+            ? `<span style="font-size:0.75rem; color:var(--text-muted);">${izvorLabel}</span>`
+            : '';
+          const telefonDiv = r.telefon
+            ? `<div style="font-size:0.78rem; color:var(--text-muted);">${esc(r.telefon)}</div>`
+            : '';
+
+          let akcijeHtml = '';
+          if (r.status === 'potvrdena' || r.status === 'na_cekanju') {
+            akcijeHtml = `
+              <button class="btn-dolazak" onclick="promijeniStatus('${r.id}','dosao')">Došao</button>
               <button class="btn-nedolazak" onclick="promijeniStatus('${r.id}','nedolazak')">Nedolazak</button>
               <button class="btn-otkazi" onclick="promijeniStatus('${r.id}','otkazana')">Otkaži</button>
-            `
-            : '';
+            `;
+          } else if (r.status === 'dosao') {
+            akcijeHtml = `
+              <button class="btn-otisao" onclick="promijeniStatus('${r.id}','zavrsena')">Otišao</button>
+            `;
+          }
+
+          const statusTekst = STATUS_LABEL[r.status] || r.status;
+
           tr.innerHTML = `
-            <td data-label="Datum">${r.datum}</td>
-            <td data-label="Vrijeme">${r.vrijeme}</td>
-            <td data-label="Stol">${r.stolOznaka}</td>
-            <td data-label="Gost">${r.korisnikIme}</td>
+            <td data-label="Datum">${esc(r.datum)}</td>
+            <td data-label="Vrijeme">${esc(r.vrijeme)}</td>
+            <td data-label="Stol">${esc(r.stolOznaka)}</td>
+            <td data-label="Gost"><div>${esc(r.korisnikIme)}${izvorSpan}${telefonDiv}</div></td>
             <td data-label="Osoba">${r.brojOsoba}</td>
-            <td data-label="Napomena">${r.napomena || '—'}</td>
-            <td data-label="Status"><span class="status ${r.status}">${r.status}</span></td>
+            <td data-label="Napomena">${esc(r.napomena || '—')}</td>
+            <td data-label="Status"><span class="status ${r.status}">${statusTekst}</span></td>
             <td data-label="Akcije"><div class="akcije">${akcijeHtml}</div></td>
           `;
           body.appendChild(tr);
@@ -302,6 +389,145 @@
           alert('Greška: ' + e.message);
         }
       };
+
+      // ==================================================
+      // RUČNA REZERVACIJA (MODAL)
+      // ==================================================
+      let rucniStolovi = [];
+      let rucniZauzeti = new Set();
+
+      const rucniModal = document.getElementById('rucniModal');
+      const rucniOtvoriBtn = document.getElementById('rucniOtvoriBtn');
+      const rucniClose = document.getElementById('rucniClose');
+      const rucniDatum = document.getElementById('rucniDatum');
+      const rucniVrijemeSlider = document.getElementById('rucniVrijemeSlider');
+      const rucniVrijemeLabel = document.getElementById('rucniVrijemeLabel');
+      const rucniOsobe = document.getElementById('rucniOsobe');
+      const rucniStol = document.getElementById('rucniStol');
+      const rucniGreska = document.getElementById('rucniGreska');
+
+      rucniDatum.min = danas;
+
+      function popuniStolDropdown() {
+        const prethodno = rucniStol.value;
+        rucniStol.innerHTML = '<option value="">— odaberi stol —</option>';
+        const brojOsoba = parseInt(rucniOsobe.value) || 1;
+        rucniStolovi.forEach(s => {
+          const zauzet = rucniZauzeti.has(s.id);
+          const premali = s.mjesta < brojOsoba;
+          const opt = document.createElement('option');
+          opt.value = s.id;
+          let label = `${s.oznaka} (${s.mjesta} mj., ${s.zona})`;
+          if (zauzet) label += ' — zauzet';
+          else if (premali) label += ' — premalo';
+          opt.textContent = label;
+          if (zauzet || premali) opt.disabled = true;
+          rucniStol.appendChild(opt);
+        });
+        if (prethodno) {
+          const opt = [...rucniStol.options].find(o => o.value === prethodno && !o.disabled);
+          rucniStol.value = opt ? prethodno : '';
+        }
+      }
+
+      async function osvjeziRucnuZauzetost() {
+        const datum = rucniDatum.value;
+        const vrijeme = formatVrijeme(parseFloat(rucniVrijemeSlider.value));
+        if (!datum) { popuniStolDropdown(); return; }
+        try {
+          const rez = await apiFetch(`/zauzetost?datum=${datum}`);
+          const [h, m] = vrijeme.split(':').map(Number);
+          const pocetak = h * 60 + m;
+          const kraj = pocetak + 105;
+          rucniZauzeti = new Set();
+          rez.forEach(r => {
+            const [rh, rm] = r.vrijeme.split(':').map(Number);
+            const rPocetak = rh * 60 + rm;
+            const rKraj = rPocetak + 105;
+            if (pocetak < rKraj && kraj > rPocetak) rucniZauzeti.add(r.stolId);
+          });
+        } catch (e) {
+          console.error(e);
+        }
+        popuniStolDropdown();
+      }
+
+      async function otvoriRucniModal() {
+        rucniGreska.classList.add('hidden');
+        document.getElementById('rucniIme').value = '';
+        document.getElementById('rucniTelefon').value = '';
+        document.getElementById('rucniIzvor').value = 'telefon';
+        document.getElementById('rucniNapomena').value = '';
+        rucniDatum.value = document.getElementById('filterDatum').value || danas;
+        rucniVrijemeSlider.value = 19;
+        rucniVrijemeLabel.textContent = formatVrijeme(19);
+        rucniOsobe.value = 2;
+        rucniStol.innerHTML = '';
+
+        try {
+          rucniStolovi = await apiFetch('/stolovi');
+        } catch (e) {
+          console.error(e);
+        }
+
+        await osvjeziRucnuZauzetost();
+        rucniModal.classList.remove('hidden');
+      }
+
+      rucniOtvoriBtn.addEventListener('click', otvoriRucniModal);
+      rucniClose.addEventListener('click', () => rucniModal.classList.add('hidden'));
+      rucniModal.addEventListener('click', e => {
+        if (e.target === rucniModal) rucniModal.classList.add('hidden');
+      });
+
+      rucniVrijemeSlider.addEventListener('input', () => {
+        rucniVrijemeLabel.textContent = formatVrijeme(parseFloat(rucniVrijemeSlider.value));
+        osvjeziRucnuZauzetost();
+      });
+      rucniDatum.addEventListener('change', osvjeziRucnuZauzetost);
+      rucniOsobe.addEventListener('change', popuniStolDropdown);
+
+      document.getElementById('rucniSpremi').addEventListener('click', async () => {
+        rucniGreska.classList.add('hidden');
+
+        const imeGosta = document.getElementById('rucniIme').value.trim();
+        const telefon = document.getElementById('rucniTelefon').value.trim();
+        const izvor = document.getElementById('rucniIzvor').value;
+        const stolId = rucniStol.value;
+        const datum = rucniDatum.value;
+        const vrijeme = formatVrijeme(parseFloat(rucniVrijemeSlider.value));
+        const brojOsoba = parseInt(rucniOsobe.value) || 0;
+        const napomena = document.getElementById('rucniNapomena').value.trim();
+
+        if (!imeGosta) {
+          rucniGreska.textContent = 'Ime gosta je obavezno.';
+          rucniGreska.classList.remove('hidden');
+          return;
+        }
+        if (!stolId) {
+          rucniGreska.textContent = 'Odaberite stol.';
+          rucniGreska.classList.remove('hidden');
+          return;
+        }
+        if (brojOsoba < 1) {
+          rucniGreska.textContent = 'Broj osoba mora biti najmanje 1.';
+          rucniGreska.classList.remove('hidden');
+          return;
+        }
+
+        try {
+          await apiFetch('/rezervacije/rucno', {
+            method: 'POST',
+            body: JSON.stringify({ imeGosta, telefon, izvor, stolId, datum, vrijeme, brojOsoba, napomena })
+          });
+          rucniModal.classList.add('hidden');
+          document.getElementById('filterDatum').value = datum;
+          await ucitajRezervacije();
+        } catch (e) {
+          rucniGreska.textContent = e.message;
+          rucniGreska.classList.remove('hidden');
+        }
+      });
 
       document.getElementById('filterDatum').addEventListener('change', ucitajRezervacije);
       document.getElementById('filterStatus').addEventListener('change', ucitajRezervacije);

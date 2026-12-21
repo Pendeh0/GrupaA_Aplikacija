@@ -20,6 +20,12 @@ function obrisiSesiju() {
   localStorage.removeItem('korisnik');
 }
 
+function formatVrijeme(v) {
+  const h = Math.floor(v);
+  const m = Math.round((v - h) * 60);
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
 async function apiFetch(url, options = {}) {
   const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
   const token = getToken();
@@ -27,7 +33,6 @@ async function apiFetch(url, options = {}) {
   const res = await fetch(API + url, { ...options, headers });
   const data = await res.json().catch(() => ({}));
 
-  // Ako server kaže 401 (a nije pokušaj prijave/registracije) → sesija je nevažeća
   if (res.status === 401 && !url.startsWith('/prijava') && !url.startsWith('/registracija')) {
     obrisiSesiju();
     if (typeof osvjeziPrikazKorisnika === 'function') osvjeziPrikazKorisnika();
@@ -37,7 +42,6 @@ async function apiFetch(url, options = {}) {
   return data;
 }
 
-// Provjeri sesiju sa serverom — ako token više nije valjan (npr. restart servera), obriši je
 async function provjeriSesiju() {
   if (!getToken()) return null;
   try {

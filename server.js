@@ -15,7 +15,6 @@ const SERVER_INSTANCE_ID = uuidv4();
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Definicija stolova prema tlocrtu (x, y, w, h u % unutar 16:10 platna)
 const STOLOVI_DEF = [
   // --- UNUTRA ---
   { id: 's1',  oznaka: 'Stol 1',  mjesta: 3, zona: 'unutra', x: 42, y: 39, w: 9,  h: 16, orientacija: 'vertical' },
@@ -23,7 +22,7 @@ const STOLOVI_DEF = [
   { id: 's3',  oznaka: 'Stol 3',  mjesta: 2, zona: 'unutra', x: 46, y: 76, w: 12, h: 10, orientacija: 'horizontal' },
   { id: 's4',  oznaka: 'Stol 4',  mjesta: 6, zona: 'unutra', x: 85, y: 74, w: 10, h: 22, orientacija: 'vertical' },
   { id: 's5',  oznaka: 'Stol 5',  mjesta: 6, zona: 'unutra', x: 85, y: 40, w: 10, h: 16, orientacija: 'vertical' },
-  // --- TERASA (gornji vanjski dio + lijevo) ---
+  // --- TERASA ---
   { id: 's10', oznaka: 'Terasa 5', mjesta: 4, zona: 'terasa', x: 28, y: 11.5, w: 15, h: 9, orientacija: 'horizontal' },
   { id: 's11', oznaka: 'Terasa 6', mjesta: 4, zona: 'terasa', x: 52, y: 11.5, w: 15, h: 9, orientacija: 'horizontal' },
   { id: 's6',  oznaka: 'Terasa 1', mjesta: 4, zona: 'terasa', x: 17, y: 29, w: 16, h: 11, orientacija: 'horizontal' },
@@ -32,7 +31,9 @@ const STOLOVI_DEF = [
   { id: 's9',  oznaka: 'Terasa 4', mjesta: 2, zona: 'terasa', x: 17, y: 88.5, w: 12, h: 9, orientacija: 'horizontal' }
 ];
 
-// ---------- INICIJALIZACIJA BAZE ----------
+// Aktivni statusi koji zauzimaju stol u terminu
+const AKTIVNI_STATUSI = ['potvrdena', 'na_cekanju', 'dosao'];
+
 function initDB() {
   if (!fs.existsSync(path.join(__dirname, 'data'))) {
     fs.mkdirSync(path.join(__dirname, 'data'));
@@ -88,7 +89,22 @@ function writeDB(db) {
 
 initDB();
 
-// ---------- AUTENTIKACIJA ----------
+function imaPreklapanje(db, stolId, datum, vrijeme) {
+  const trajanjeMin = 90 + 15;
+  const [h, m] = vrijeme.split(':').map(Number);
+  const pocetak = h * 60 + m;
+  const kraj = pocetak + trajanjeMin;
+
+  return db.rezervacije.find(r => {
+    if (r.stolId !== stolId || r.datum !== datum) return false;
+    if (!AKTIVNI_STATUSI.includes(r.status)) return false;
+    const [rh, rm] = r.vrijeme.split(':').map(Number);
+    const rPocetak = rh * 60 + rm;
+    const rKraj = rPocetak + trajanjeMin;
+    return pocetak < rKraj && kraj > rPocetak;
+  });
+}
+
 function authMiddleware(req, res, next) {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
@@ -185,12 +201,12 @@ app.get('/api/zauzetost', (req, res) => {
   const db = readDB();
   const rezervacije = db.rezervacije.filter(r =>
     r.datum === datum &&
-    ['potvrdena', 'na_cekanju', 'zavrsena'].includes(r.status)
+    AKTIVNI_STATUSI.includes(r.status)
   );
   res.json(rezervacije);
 });
 
-// ---------- KREIRANJE REZERVACIJE ----------
+// ---------- KREIRANJE REZERVACIJE (online gost) ----------
 app.post('/api/rezervacije', authMiddleware, (req, res) => {
   const { stolId, datum, vrijeme, brojOsoba, napomena } = req.body;
   const db = readDB();
@@ -201,21 +217,7 @@ app.post('/api/rezervacije', authMiddleware, (req, res) => {
     return res.status(400).json({ greska: `Stol ima samo ${stol.mjesta} mjesta` });
   }
 
-  const trajanjeMin = 90 + 15;
-  const [h, m] = vrijeme.split(':').map(Number);
-  const pocetak = h * 60 + m;
-  const kraj = pocetak + trajanjeMin;
-
-  const preklapanje = db.rezervacije.find(r => {
-    if (r.stolId !== stolId || r.datum !== datum) return false;
-    if (!['potvrdena', 'na_cekanju', 'zavrsena'].includes(r.status)) return false;
-    const [rh, rm] = r.vrijeme.split(':').map(Number);
-    const rPocetak = rh * 60 + rm;
-    const rKraj = rPocetak + trajanjeMin;
-    return pocetak < rKraj && kraj > rPocetak;
-  });
-
-  if (preklapanje) {
+  if (imaPreklapanje(db, stolId, datum, vrijeme)) {
     return res.status(409).json({ greska: 'Termin je zauzet za ovaj stol' });
   }
 
@@ -229,6 +231,49 @@ app.post('/api/rezervacije', authMiddleware, (req, res) => {
     vrijeme,
     brojOsoba,
     napomena: napomena || '',
+    status: 'potvrdena',
+    createdAt: new Date().toISOString()
+  };
+
+  db.rezervacije.push(rezervacija);
+  writeDB(db);
+  res.status(201).json(rezervacija);
+});
+
+// ---------- RUČNI UNOS REZERVACIJE (konobar / upravitelj) ----------
+app.post('/api/rezervacije/rucno', authMiddleware, requireRole('konobar', 'upravitelj'), (req, res) => {
+  const { imeGosta, telefon, stolId, datum, vrijeme, brojOsoba, napomena, izvor } = req.body;
+
+  if (!imeGosta || !imeGosta.trim()) {
+    return res.status(400).json({ greska: 'Ime gosta je obavezno' });
+  }
+  if (!stolId || !datum || !vrijeme || !brojOsoba) {
+    return res.status(400).json({ greska: 'Sva obavezna polja moraju biti popunjena' });
+  }
+
+  const db = readDB();
+  const stol = db.stolovi.find(s => s.id === stolId);
+  if (!stol) return res.status(404).json({ greska: 'Stol ne postoji' });
+  if (brojOsoba > stol.mjesta) {
+    return res.status(400).json({ greska: `Stol ima samo ${stol.mjesta} mjesta` });
+  }
+
+  if (imaPreklapanje(db, stolId, datum, vrijeme)) {
+    return res.status(409).json({ greska: 'Termin je zauzet za ovaj stol' });
+  }
+
+  const rezervacija = {
+    id: uuidv4(),
+    korisnikId: null,
+    korisnikIme: imeGosta.trim(),
+    telefon: telefon ? telefon.trim() : '',
+    stolId,
+    stolOznaka: stol.oznaka,
+    datum,
+    vrijeme,
+    brojOsoba,
+    napomena: napomena || '',
+    izvor: izvor === 'bez_najave' ? 'bez_najave' : 'telefon',
     status: 'potvrdena',
     createdAt: new Date().toISOString()
   };
@@ -267,7 +312,7 @@ app.delete('/api/rezervacije/:id', authMiddleware, (req, res) => {
 // ---------- PROMJENA STATUSA (zaposlenici) ----------
 app.patch('/api/rezervacije/:id/status', authMiddleware, requireRole('konobar', 'upravitelj'), (req, res) => {
   const { status } = req.body;
-  const dozvoljeni = ['potvrdena', 'na_cekanju', 'zavrsena', 'otkazana', 'nedolazak'];
+  const dozvoljeni = ['potvrdena', 'na_cekanju', 'dosao', 'zavrsena', 'otkazana', 'nedolazak'];
   if (!dozvoljeni.includes(status)) return res.status(400).json({ greska: 'Nepoznat status' });
   const db = readDB();
   const r = db.rezervacije.find(x => x.id === req.params.id);
