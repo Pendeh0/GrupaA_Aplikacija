@@ -116,23 +116,23 @@ function postaviStolice(viz, mjesta, orientacija) {
 function stvoriZidoveSVG() {
   return `
     <svg class="tlocrt-zidovi" viewBox="0 0 1000 625" preserveAspectRatio="none">
-      <rect x="8" y="8" width="984" height="609" rx="10" fill="none" stroke="#2d3830" stroke-width="4"/>
+      <rect x="8" y="8" width="984" height="609" rx="10" fill="none" stroke="#3a434a" stroke-width="4"/>
 
-      <line x1="350" y1="150" x2="350" y2="345" stroke="#526356" stroke-width="8" stroke-linecap="round"/>
-      <line x1="350" y1="415" x2="350" y2="617" stroke="#526356" stroke-width="8" stroke-linecap="round"/>
+      <line x1="350" y1="150" x2="350" y2="345" stroke="#5a6570" stroke-width="8" stroke-linecap="round"/>
+      <line x1="350" y1="415" x2="350" y2="617" stroke="#5a6570" stroke-width="8" stroke-linecap="round"/>
 
-      <line x1="350" y1="345" x2="398" y2="380" stroke="#4a9d6f" stroke-width="5" stroke-linecap="round"/>
-      <path d="M 350 415 A 70 70 0 0 1 398 380" fill="none" stroke="#4a9d6f" stroke-width="2.5" stroke-dasharray="6 5"/>
-      <text x="360" y="387" fill="#4a9d6f" font-size="13" font-weight="700">VRATA</text>
+      <line x1="350" y1="345" x2="398" y2="380" stroke="#cfd6dc" stroke-width="5" stroke-linecap="round"/>
+      <path d="M 350 415 A 70 70 0 0 1 398 380" fill="none" stroke="#cfd6dc" stroke-width="2.5" stroke-dasharray="6 5"/>
+      <text x="360" y="387" fill="#cfd6dc" font-size="13" font-weight="700">VRATA</text>
 
-      <line x1="350" y1="150" x2="720" y2="150" stroke="#526356" stroke-width="8" stroke-linecap="round"/>
-      <line x1="820" y1="150" x2="992" y2="150" stroke="#526356" stroke-width="8" stroke-linecap="round"/>
+      <line x1="350" y1="150" x2="720" y2="150" stroke="#5a6570" stroke-width="8" stroke-linecap="round"/>
+      <line x1="820" y1="150" x2="992" y2="150" stroke="#5a6570" stroke-width="8" stroke-linecap="round"/>
 
-      <line x1="720" y1="150" x2="765" y2="195" stroke="#d4a017" stroke-width="5" stroke-linecap="round"/>
-      <path d="M 820 150 A 100 100 0 0 0 765 195" fill="none" stroke="#d4a017" stroke-width="2.5" stroke-dasharray="6 5"/>
-      <line x1="770" y1="48" x2="770" y2="130" stroke="#d4a017" stroke-width="5" stroke-linecap="round"/>
-      <polygon points="770,143 758,120 782,120" fill="#d4a017"/>
-      <text x="782" y="72" fill="#d4a017" font-size="14" font-weight="700">GLAVNI ULAZ</text>
+      <line x1="720" y1="150" x2="765" y2="195" stroke="#e4e8ec" stroke-width="5" stroke-linecap="round"/>
+      <path d="M 820 150 A 100 100 0 0 0 765 195" fill="none" stroke="#e4e8ec" stroke-width="2.5" stroke-dasharray="6 5"/>
+      <line x1="770" y1="48" x2="770" y2="130" stroke="#e4e8ec" stroke-width="5" stroke-linecap="round"/>
+      <polygon points="770,143 758,120 782,120" fill="#e4e8ec"/>
+      <text x="782" y="72" fill="#e4e8ec" font-size="14" font-weight="700">GLAVNI ULAZ</text>
     </svg>
   `;
 }
